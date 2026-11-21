@@ -1,0 +1,61 @@
+task,rank,feature,f_statistic,p_value
+All 6 Activities,1,fBodyAccJerk-entropy()-X,36918.1,0.0
+All 6 Activities,2,tGravityAcc-mean()-X,29362.64,0.0
+All 6 Activities,3,tGravityAcc-min()-X,28175.4,0.0
+All 6 Activities,4,fBodyAccJerk-entropy()-Y,28115.92,0.0
+All 6 Activities,5,tGravityAcc-max()-X,26686.8,0.0
+All 6 Activities,6,tGravityAcc-energy()-X,25981.56,0.0
+All 6 Activities,7,fBodyAccJerkMag-entropy(),23619.25,0.0
+All 6 Activities,8,tBodyAccJerkMag-entropy(),23437.11,0.0
+All 6 Activities,9,fBodyAcc-entropy()-X,23221.61,0.0
+All 6 Activities,10,tBodyAccJerk-entropy()-X,22267.09,0.0
+All 6 Activities,11,tBodyAcc-max()-X,20276.39,0.0
+All 6 Activities,12,fBodyAccJerk-entropy()-Z,18959.06,0.0
+All 6 Activities,13,tBodyAccJerk-entropy()-Z,18686.06,0.0
+All 6 Activities,14,tBodyAccJerk-entropy()-Y,18294.21,0.0
+All 6 Activities,15,fBodyAcc-mad()-X,18276.43,0.0
+Dynamic vs. Static,1,fBodyAccJerk-entropy()-X,156483.4,0.0
+Dynamic vs. Static,2,fBodyAccJerk-entropy()-Y,125747.48,0.0
+Dynamic vs. Static,3,tBodyAccJerkMag-entropy(),110624.89,0.0
+Dynamic vs. Static,4,tBodyAccJerk-entropy()-X,106869.84,0.0
+Dynamic vs. Static,5,fBodyAcc-entropy()-X,103936.28,0.0
+Dynamic vs. Static,6,fBodyAccJerkMag-entropy(),96869.2,0.0
+Dynamic vs. Static,7,tBodyAccJerk-entropy()-Z,89409.83,0.0
+Dynamic vs. Static,8,tBodyAccJerk-entropy()-Y,88910.36,0.0
+Dynamic vs. Static,9,fBodyAccJerk-entropy()-Z,78853.33,0.0
+Dynamic vs. Static,10,fBodyAcc-entropy()-Y,72285.0,0.0
+Dynamic vs. Static,11,fBodyAccMag-entropy(),66044.38,0.0
+Dynamic vs. Static,12,tBodyGyroJerk-entropy()-Z,63778.6,0.0
+Dynamic vs. Static,13,fBodyAcc-mad()-Y,61091.4,0.0
+Dynamic vs. Static,14,tBodyAcc-sma(),60981.19,0.0
+Dynamic vs. Static,15,fBodyAcc-entropy()-Z,60279.58,0.0
+Sitting vs. Standing,1,tGravityAcc-max()-Y,2816.01,0.0
+Sitting vs. Standing,2,tGravityAcc-mean()-Y,2798.47,0.0
+Sitting vs. Standing,3,"angle(Y,gravityMean)",2690.26,0.0
+Sitting vs. Standing,4,tGravityAcc-min()-Y,2571.43,0.0
+Sitting vs. Standing,5,fBodyGyro-meanFreq()-X,821.11,1.3328511405932098e-157
+Sitting vs. Standing,6,"tGravityAcc-correlation()-X,Y",707.78,1.8370242970495806e-138
+Sitting vs. Standing,7,tGravityAcc-max()-Z,651.48,1.0346346052878022e-128
+Sitting vs. Standing,8,"angle(Z,gravityMean)",641.09,6.7864666140374425e-127
+Sitting vs. Standing,9,tGravityAcc-mean()-Z,637.45,2.9499226700858188e-126
+Sitting vs. Standing,10,tGravityAcc-entropy()-Y,610.37,1.7383624535394742e-121
+Sitting vs. Standing,11,tGravityAcc-min()-Z,606.2,9.529968756922575e-121
+Sitting vs. Standing,12,"tBodyGyroJerk-arCoeff()-X,1",582.95,1.2903783340172395e-116
+Sitting vs. Standing,13,tBodyGyro-entropy()-X,560.44,1.3839300729766093e-112
+Sitting vs. Standing,14,"tBodyGyro-arCoeff()-X,1",528.28,8.866140617199198e-107
+Sitting vs. Standing,15,"tBodyAcc-correlation()-X,Y",427.65,3.2263384579287567e-88
+Walking Subclasses,1,fBodyAccMag-std(),2744.56,0.0
+Walking Subclasses,2,fBodyAccMag-mad(),2625.03,0.0
+Walking Subclasses,3,tGravityAccMag-std(),2538.8,0.0
+Walking Subclasses,4,tBodyAccMag-std(),2538.8,0.0
+Walking Subclasses,5,fBodyAccMag-energy(),2511.91,0.0
+Walking Subclasses,6,tGravityAccMag-mad(),2205.94,0.0
+Walking Subclasses,7,tBodyAccMag-mad(),2205.94,0.0
+Walking Subclasses,8,tBodyAcc-max()-X,2114.36,0.0
+Walking Subclasses,9,tBodyAcc-std()-X,1985.46,0.0
+Walking Subclasses,10,fBodyAcc-std()-X,1934.11,0.0
+Walking Subclasses,11,"fBodyAcc-bandsEnergy()-1,16-X",1924.19,0.0
+Walking Subclasses,12,"fBodyAcc-bandsEnergy()-1,24-X",1897.35,0.0
+Walking Subclasses,13,tBodyAcc-energy()-X,1887.09,0.0
+Walking Subclasses,14,fBodyAcc-energy()-X,1886.96,0.0
+Walking Subclasses,15,"fBodyAcc-bandsEnergy()-1,8-X",1831.8,0.0
