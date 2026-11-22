@@ -2,13 +2,13 @@ check,observed,status
 Train shape,7352 x 540,PASS
 Test shape,2947 x 540,PASS
 Exact duplicate columns removed,21 (561 -> 540),PASS
-Target alignment (train/test),7352 / 2947,PASS
+Column alignment & raw value parity,"cols_match=True, raw_match=True",PASS
+Target alignment (train / test),7352 / 2947,PASS
 Unique cleaned feature names,540 / 540,PASS
 Missing values (NaN: train / test),0 / 0,PASS
 Infinite values (Inf: train / test),0 / 0,PASS
-"Feature bounds within [-1, 1] (train)","[-1.0000, 1.0000]",PASS
-"Feature bounds within [-1, 1] (test)","[-1.0000, 1.0000]",PASS
-Exact duplicate rows (train / test / combined),0 / 0 / 0,PASS
-Constant (zero-variance) features (train),0,PASS
-Valid activity labels {1..6},"train=[1, 2, 3, 4, 5, 6], test=[1, 2, 3, 4, 5, 6]",PASS
+"Bounds in [-1, 1] (train / test)","[-1.00, 1.00] / [-1.00, 1.00]",PASS
+Exact duplicate rows (combined),0,PASS
+Constant (zero-variance) features,0,PASS
+Valid activity labels {1..6},"train=[1, 2, 3, 4, 5, 6]",PASS
 Subject-disjoint train/test split,"train=21, test=9, overlap=0",PASS
