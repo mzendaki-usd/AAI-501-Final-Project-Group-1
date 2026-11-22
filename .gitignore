@@ -1,0 +1,24 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Generated processed dataset caches (reproducible via `python -m src.data_prep`)
+Data/processed/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

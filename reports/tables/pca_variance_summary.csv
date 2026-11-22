@@ -1,0 +1,8 @@
+variance_threshold_pct,pcs_raw_scaled,pcs_standardized,dim_reduction_std_pct
+50,1,2,99.6
+70,3,10,98.1
+80,11,27,95.0
+85,20,42,92.2
+90,36,64,88.1
+95,69,103,80.9
+99,157,179,66.9
