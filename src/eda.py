@@ -454,7 +454,7 @@ def plot_feature_taxonomy_and_cleaning(
         color=["#0072B2", "#E69F00", "#009E73"],
         edgecolor="white",
     )
-    axes[0].set_title("A. 561 Features by Domain & Sensor")
+    axes[0].set_title("A. 561 Raw Features by Domain & Sensor")
     axes[0].set_xlabel("Signal Domain")
     axes[0].set_ylabel("Feature Count")
     axes[0].tick_params(axis="x", rotation=0)
@@ -487,7 +487,7 @@ def plot_feature_taxonomy_and_cleaning(
         ("Duplicate Name\nColumns Fixed\n(bandsEnergy X/Y/Z)", 126, "#D55E00"),
         ("BodyBody Typo\nNormalized\n(fBodyBody -> fBody)", 39, "#E69F00"),
         (
-            "Exact Duplicate\nData Columns\n(tGravityAccMag & sma)",
+            "Exact Duplicate\nColumns Removed\n(tGravityAccMag & sma)",
             21,
             "#CC79A7",
         ),
@@ -513,7 +513,7 @@ def plot_feature_taxonomy_and_cleaning(
 
     fig.suptitle(
         "Feature Space Composition and Data Cleaning Discoveries "
-        "(561 Features)",
+        "(561 Raw Features)",
         fontsize=13.5,
         fontweight="bold",
         y=0.99,
@@ -583,9 +583,10 @@ def plot_feature_variance_and_skewness(
     axes[1].set_xlabel("Sample Skewness")
     axes[1].set_ylabel("Number of Features")
     axes[1].legend(loc="upper right", frameon=True)
+    n_feat = len(feat_stats)
     axes[1].annotate(
-        f"|Skew| > 1: {n_skew1} / 561 ({100 * n_skew1 / 561:.1f}%)\n"
-        f"|Skew| > 2: {n_skew2} / 561 ({100 * n_skew2 / 561:.1f}%)\n"
+        f"|Skew| > 1: {n_skew1} / {n_feat} ({100 * n_skew1 / n_feat:.1f}%)\n"
+        f"|Skew| > 2: {n_skew2} / {n_feat} ({100 * n_skew2 / n_feat:.1f}%)\n"
         f"Max skew: {feat_stats['skewness'].max():.2f}",
         xy=(0.56, 0.56),
         xycoords="axes fraction",
@@ -613,6 +614,7 @@ def plot_correlation_structure(
     abs_corr = np.abs(corr_mat)
     iu = np.triu_indices_from(abs_corr, k=1)
     pair_corrs = abs_corr[iu]
+    n_feat = abs_corr.shape[0]
 
     np.fill_diagonal(abs_corr, 0.0)
     summary_rows = []
@@ -627,7 +629,7 @@ def plot_correlation_structure(
                     100.0 * n_pairs / len(pair_corrs), 2
                 ),
                 "num_features_involved": n_feats,
-                "pct_of_561_features": round(100.0 * n_feats / 561.0, 1),
+                "pct_of_features": round(100.0 * n_feats / n_feat, 1),
             }
         )
     corr_summary_df = pd.DataFrame(summary_rows)
@@ -636,7 +638,7 @@ def plot_correlation_structure(
         1, 2, figsize=(15.5, 6.2), gridspec_kw={"width_ratios": [1.0, 1.35]}
     )
 
-    # Panel A: Distribution of |r| across all 157,080 feature pairs
+    # Panel A: Distribution of |r| across all feature pairs
     sns.histplot(
         pair_corrs, bins=40, color="#4C78A8", edgecolor="white", ax=axes[0]
     )
@@ -644,10 +646,14 @@ def plot_correlation_structure(
         n_f = int((abs_corr >= thr).any(axis=1).sum())
         axes[0].axvline(
             thr, color=col, linestyle="--", linewidth=1.6,
-            label=f"|r| >= {thr:.2f}: {n_f}/561 feats ({100*n_f/561:.1f}%)"
+            label=(
+                f"|r| >= {thr:.2f}: {n_f}/{n_feat} feats "
+                f"({100 * n_f / n_feat:.1f}%)"
+            ),
         )
     axes[0].set_title(
-        "A. Distribution of |r| Across All 157,080 Feature Pairs (Train)"
+        f"A. Distribution of |r| Across All {len(pair_corrs):,} "
+        "Feature Pairs (Train)"
     )
     axes[0].set_xlabel("Absolute Pearson Correlation |r|")
     axes[0].set_ylabel("Number of Feature Pairs")
@@ -670,7 +676,7 @@ def plot_correlation_structure(
         "tBodyGyroJerk-std()-X",
         "tBodyAccMag-mean()",
         "tBodyAccMag-std()",
-        "tGravityAccMag-mean()",
+        "tBodyGyroJerkMag-std()",
         "tBodyAccJerkMag-std()",
         "tBodyGyroMag-std()",
         "fBodyAcc-mean()-X",
@@ -1009,6 +1015,11 @@ def plot_centroid_distance_matrix(
     display_df.index = short_names
     display_df.columns = short_names
 
+    dyn = [a for a in ACTIVITY_ORDER if a in DYNAMIC_ACTIVITIES]
+    sta = [a for a in ACTIVITY_ORDER if a not in DYNAMIC_ACTIVITIES]
+    cross = centroid_dist_df.loc[dyn, sta].to_numpy()
+    sit_stand = centroid_dist_df.loc["SITTING", "STANDING"]
+
     fig, ax = plt.subplots(figsize=(7.6, 6.2))
     sns.heatmap(
         display_df,
@@ -1017,15 +1028,15 @@ def plot_centroid_distance_matrix(
         cmap="YlGnBu",
         square=True,
         linewidths=0.6,
-        cbar_kws={"label": "Euclidean Distance (Standardized 561-D Space)"},
+        cbar_kws={"label": "Euclidean Distance (Standardized Features)"},
         ax=ax,
     )
     ax.axhline(3, color="#D55E00", linewidth=2.0)
     ax.axvline(3, color="#D55E00", linewidth=2.0)
     ax.set_title(
         "Pairwise Activity Centroid Distances (Standardized Train Set)\n"
-        "Closest Pair: Sitting vs. Standing (4.06); "
-        "Dynamic vs. Static: 28.0–38.7",
+        f"Closest Pair: Sitting vs. Standing ({sit_stand:.2f}); "
+        f"Dynamic vs. Static: {cross.min():.1f}–{cross.max():.1f}",
         fontsize=11.5,
         pad=12,
     )
@@ -1057,7 +1068,7 @@ def run_full_eda(
     fig_path.mkdir(parents=True, exist_ok=True)
     tab_path.mkdir(parents=True, exist_ok=True)
 
-    dataset = load_har_dataset(data_dir=data_dir, drop_exact_duplicates=False)
+    dataset = load_har_dataset(data_dir=data_dir)
     export_prepared_artifacts(dataset, tables_dir=tab_path)
 
     class_df = compute_class_distribution(dataset)

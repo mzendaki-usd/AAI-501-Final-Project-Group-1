@@ -7,8 +7,8 @@ This module implements Step 1 of the AAI-501 Group 1 workflow:
 3. Audits dataset integrity (shapes, missing/infinite values, bounds,
    duplicate rows, constant features, and strict train/test subject
    disjointness).
-4. Detects exact bit-for-bit duplicate feature columns using ONLY the
-   training set to prevent any test-set leakage.
+4. Removes the 21 feature columns that exactly duplicate another column
+   (detected on the training set only), leaving 540 features.
 5. Provides a shared participant-grouped cross-validation splitter so all
    downstream classifiers and unsupervised analyses evaluate on identical
    unseen-subject folds.
@@ -47,24 +47,29 @@ DYNAMIC_ACTIVITIES = frozenset(
 )
 STATIC_ACTIVITIES = frozenset({"SITTING", "STANDING", "LAYING"})
 
+N_RAW_FEATURES = 561
+N_DUPLICATE_FEATURES = 21
+N_FEATURES = N_RAW_FEATURES - N_DUPLICATE_FEATURES  # 540
+
 
 @dataclass(frozen=True)
 class HARDataset:
     """Container for cleaned UCI HAR train/test splits and metadata.
 
     Attributes:
-        X_train: Cleaned training feature matrix (7,352 x n_features).
+        X_train: Cleaned training feature matrix (7,352 x 540).
         y_train: Integer activity labels for training (1..6).
         y_train_labels: Human-readable activity names for training.
         subject_train: Participant IDs for training (21 unique subjects).
-        X_test: Cleaned test feature matrix (2,947 x n_features).
+        X_test: Cleaned test feature matrix (2,947 x 540).
         y_test: Integer activity labels for testing (1..6).
         y_test_labels: Human-readable activity names for testing.
         subject_test: Participant IDs for testing (9 unique subjects).
         activity_map: Mapping from integer label (1..6) to activity name.
-        feature_metadata: Feature-level taxonomy and cleaning provenance.
-        exact_duplicate_columns: Exact duplicate feature names identified
-            solely on the training split.
+        feature_metadata: Taxonomy and cleaning record for all 561 raw
+            features, including which ones were removed as duplicates.
+        exact_duplicate_columns: Names of the 21 removed columns, each an
+            exact copy of a kept column on the training split.
     """
 
     X_train: pd.DataFrame
@@ -323,21 +328,17 @@ def _load_split_files(
     return x_df, y_series, y_labels, subject_series
 
 
-def load_har_dataset(
-    data_dir: Path = DEFAULT_DATA_DIR,
-    drop_exact_duplicates: bool = False,
-) -> HARDataset:
+def load_har_dataset(data_dir: Path = DEFAULT_DATA_DIR) -> HARDataset:
     """Load, clean, and validate the UCI HAR dataset.
+
+    Duplicate columns are detected on the training split only and the
+    same columns are then removed from both splits.
 
     Args:
         data_dir: Path to raw `Data/` directory.
-        drop_exact_duplicates: If True, removes the 21 exact bit-for-bit
-            duplicate columns identified on `X_train` (yielding 540
-            unique features). Defaults to False to preserve all 561
-            cleaned features for proposal baseline parity.
 
     Returns:
-        Validated `HARDataset` instance.
+        Validated `HARDataset` instance with 540 features.
     """
     data_path = Path(data_dir)
     activity_map = load_activity_labels(data_path)
@@ -365,9 +366,8 @@ def load_har_dataset(
         feature_metadata["clean_name"].map(dup_lookup).fillna("")
     )
 
-    if drop_exact_duplicates and exact_dup_cols:
-        X_train = X_train.drop(columns=exact_dup_cols)
-        X_test = X_test.drop(columns=exact_dup_cols)
+    X_train = X_train.drop(columns=exact_dup_cols)
+    X_test = X_test.drop(columns=exact_dup_cols)
 
     dataset = HARDataset(
         X_train=X_train,
@@ -382,19 +382,15 @@ def load_har_dataset(
         feature_metadata=feature_metadata,
         exact_duplicate_columns=exact_dup_cols,
     )
-    validate_dataset(dataset, expect_deduplicated=drop_exact_duplicates)
+    validate_dataset(dataset)
     return dataset
 
 
-def validate_dataset(
-    dataset: HARDataset,
-    expect_deduplicated: bool = False,
-) -> pd.DataFrame:
+def validate_dataset(dataset: HARDataset) -> pd.DataFrame:
     """Run structural, value-range, and leakage-safety checks on HAR splits.
 
     Args:
         dataset: Loaded `HARDataset` to verify.
-        expect_deduplicated: Whether exact duplicate columns were dropped.
 
     Returns:
         Summary audit DataFrame detailing all verification checks.
@@ -402,7 +398,8 @@ def validate_dataset(
     Raises:
         ValueError: If any hard integrity invariant fails.
     """
-    expected_cols = 540 if expect_deduplicated else 561
+    expected_cols = N_FEATURES
+    n_dropped = len(dataset.exact_duplicate_columns)
     train_subjects = set(dataset.subject_train.unique())
     test_subjects = set(dataset.subject_test.unique())
     overlap_subjects = train_subjects.intersection(test_subjects)
@@ -436,6 +433,11 @@ def validate_dataset(
             "Test shape",
             f"{dataset.X_test.shape[0]} x {dataset.X_test.shape[1]}",
             dataset.X_test.shape == (2947, expected_cols),
+        ),
+        (
+            "Exact duplicate columns removed",
+            f"{n_dropped} ({N_RAW_FEATURES} -> {dataset.X_train.shape[1]})",
+            n_dropped == N_DUPLICATE_FEATURES,
         ),
         (
             "Target alignment (train/test)",
@@ -557,7 +559,7 @@ def export_prepared_artifacts(
     """Save cleaned Parquet datasets and auditable cleaning summary CSVs.
 
     Args:
-        dataset: Validated 561-feature `HARDataset`.
+        dataset: Validated 540-feature `HARDataset`.
         processed_dir: Output directory for cleaned Parquet files.
         tables_dir: Output directory for report-ready CSV audit tables.
 
@@ -579,22 +581,21 @@ def export_prepared_artifacts(
     test_full.insert(0, "activity_id", dataset.y_test.to_numpy())
     test_full.insert(0, "subject_id", dataset.subject_test.to_numpy())
 
-    train_parquet = processed_path / "har_train_clean_561.parquet"
-    test_parquet = processed_path / "har_test_clean_561.parquet"
-    train_dedup_parquet = processed_path / "har_train_dedup_540.parquet"
-    test_dedup_parquet = processed_path / "har_test_dedup_540.parquet"
-
+    train_parquet = processed_path / "har_train_clean.parquet"
+    test_parquet = processed_path / "har_test_clean.parquet"
     train_full.to_parquet(train_parquet, index=False)
     test_full.to_parquet(test_parquet, index=False)
-    train_full.drop(columns=dataset.exact_duplicate_columns).to_parquet(
-        train_dedup_parquet, index=False
-    )
-    test_full.drop(columns=dataset.exact_duplicate_columns).to_parquet(
-        test_dedup_parquet, index=False
-    )
 
-    audit_df = validate_dataset(dataset, expect_deduplicated=False)
-    dup_df = detect_exact_duplicate_columns(dataset.X_train)
+    audit_df = validate_dataset(dataset)
+    meta = dataset.feature_metadata
+    dup_df = meta.loc[
+        meta["is_exact_duplicate"], ["clean_name", "duplicate_of"]
+    ].rename(
+        columns={
+            "clean_name": "removed_column",
+            "duplicate_of": "identical_to_kept_column",
+        }
+    )
 
     audit_csv = tables_path / "data_quality_audit.csv"
     metadata_csv = tables_path / "feature_metadata.csv"
@@ -607,8 +608,6 @@ def export_prepared_artifacts(
     return {
         "train_parquet": train_parquet,
         "test_parquet": test_parquet,
-        "train_dedup_parquet": train_dedup_parquet,
-        "test_dedup_parquet": test_dedup_parquet,
         "audit_csv": audit_csv,
         "metadata_csv": metadata_csv,
         "duplicates_csv": duplicates_csv,
@@ -617,7 +616,7 @@ def export_prepared_artifacts(
 
 def main() -> None:
     """Run full data preparation, validation, and export pipeline."""
-    dataset = load_har_dataset(drop_exact_duplicates=False)
+    dataset = load_har_dataset()
     audit_df = validate_dataset(dataset)
     cv_splits = get_subject_cv_splits(dataset, n_splits=5)
     outputs = export_prepared_artifacts(dataset)
@@ -634,9 +633,9 @@ def main() -> None:
         f"{int(dataset.feature_metadata['had_bodybody_typo'].sum())} columns"
     )
     print(
-        f"Exact bit-for-bit duplicate feature columns (train): "
+        f"Exact duplicate feature columns removed: "
         f"{len(dataset.exact_duplicate_columns)} "
-        f"(561 -> {561 - len(dataset.exact_duplicate_columns)} unique)"
+        f"({N_RAW_FEATURES} -> {dataset.X_train.shape[1]} features)"
     )
     print("\n=== 5-Fold Participant-Grouped CV Summary (Train Only) ===")
     for fold_idx, (tr_idx, va_idx) in enumerate(cv_splits, start=1):

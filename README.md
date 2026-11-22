@@ -51,8 +51,8 @@ All modeling scripts and notebooks should import the shared loader and 5-fold pa
 ```python
 from src.data_prep import get_subject_cv_splits, load_har_dataset
 
-# Default preserves all 561 cleaned features; pass drop_exact_duplicates=True for 540 deduplicated features
-dataset = load_har_dataset(drop_exact_duplicates=False)
+# Returns the cleaned 540-feature dataset (21 exact duplicate columns removed)
+dataset = load_har_dataset()
 cv_splits = get_subject_cv_splits(dataset, n_splits=5)
 ```
 
@@ -60,13 +60,13 @@ cv_splits = get_subject_cv_splits(dataset, n_splits=5)
 
 1. **Leakage-Safe Integrity Audit**: Verified 10,299 windows (7,352 train / 2,947 test), 0 missing/infinite values, 0 duplicate rows, strict `[-1, 1]` bounds, and strict **subject disjointness** (21 training vs. 9 held-out test participants). All exploratory statistics, correlations, ANOVA rankings, and PCA projections are computed exclusively on the training set.
 2. **Real-World Feature Cleaning**:
-   - **84 duplicate feature-name collisions resolved**: 42 `bandsEnergy()` features repeated across 3 axes (`fBodyAcc`, `fBodyAccJerk`, `fBodyGyro`) were empirically verified against `energy()-X/Y/Z` and disambiguated with `-X`, `-Y`, and `-Z` suffixes (126 columns total).
+   - **84 duplicate feature-name collisions resolved**: 42 `bandsEnergy()` features repeated across 3 blocks (`fBodyAcc`, `fBodyAccJerk`, `fBodyGyro`, 126 columns total) were disambiguated with `-X`, `-Y`, and `-Z` suffixes.
    - **39 naming typos normalized**: `BodyBody` prefixes standardized to `Body` (zero name collisions).
-   - **21 exact bit-for-bit duplicate columns documented**: 13 `tGravityAccMag-*` columns replicate `tBodyAccMag-*` identically, and 8 `sma()` magnitude columns equal `mean()` mathematically (`561 -> 540` unique features available via `drop_exact_duplicates=True`).
-3. **Key EDA Insights Driving Modeling**:
-   - **Scale heterogeneity & skewness**: Despite `[-1, 1]` bounding, training standard deviations span an **18.4×** range (`0.041` to `0.752`) and 49.4% of features have `|skewness| > 1`, motivating fold-fitted `StandardScaler` inside `scikit-learn` `Pipeline`s for Logistic Regression and PCA/K-Means.
-   - **Severe multicollinearity**: 391 of 561 features (69.7%) participate in at least one pair with `|r| >= 0.95` (2,281 pairs), reinforcing regularized Logistic Regression, PCA compression (102 PCs retain 95% standardized variance), and reduced-feature Random Forest experiments.
-   - **Macro separation vs. `SITTING`/`STANDING` overlap**: Dynamic vs. Static centroids sit 28.0–38.7 Euclidean units apart (cleanly separated along PC1, which explains 50.8% of standardized variance), whereas `SITTING` vs. `STANDING` are only **4.06** units apart due to participant-specific waist-mounting orientation shifts (`tGravityAcc-mean()-Y`).
+   - **21 exact duplicate columns removed (`561 -> 540` features)**: Detected strictly on `X_train`, 13 `tGravityAccMag-*` columns identically replicate `tBodyAccMag-*` and 8 `sma()` magnitude columns equal `mean()` mathematically. Removing them loses zero information and prevents diluted feature importance in Random Forest.
+3. **Key EDA Insights Driving Modeling (540 Cleaned Features, Train Only)**:
+   - **Scale heterogeneity & skewness**: Despite `[-1, 1]` bounding, training standard deviations span an **18.4×** range (`0.041` to `0.752`) and **50.6%** (`273 / 540`) of features have `|skewness| > 1`, motivating fold-fitted `StandardScaler` inside `scikit-learn` `Pipeline`s for Logistic Regression and PCA/K-Means.
+   - **Severe multicollinearity**: **367 of 540 features (68.0%)** participate in at least one pair with `|r| >= 0.95` (1,746 pairs), reinforcing regularized Logistic Regression, PCA compression (**103 PCs** retain 95% standardized variance), and reduced-feature Random Forest experiments.
+   - **Macro separation vs. `SITTING`/`STANDING` overlap**: Dynamic vs. Static centroids sit **27.1–37.6** Euclidean units apart (cleanly separated along PC1, which explains **49.8%** of standardized variance), whereas `SITTING` vs. `STANDING` are only **4.05** units apart due to participant-specific waist-mounting orientation shifts (`tGravityAcc-mean()-Y`).
 
 ## Code Style
 

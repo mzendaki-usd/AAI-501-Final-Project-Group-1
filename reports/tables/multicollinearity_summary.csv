@@ -1,6 +1,6 @@
-abs_r_threshold,num_pairs,pct_of_all_pairs,num_features_involved,pct_of_561_features
-0.8,23058,14.68,456,81.3
-0.9,8206,5.22,431,76.8
-0.95,2281,1.45,391,69.7
-0.99,207,0.13,183,32.6
-0.9999,27,0.02,46,8.2
+abs_r_threshold,num_pairs,pct_of_all_pairs,num_features_involved,pct_of_features
+0.8,19643,13.5,435,80.6
+0.9,6586,4.53,407,75.4
+0.95,1746,1.2,367,68.0
+0.99,159,0.11,152,28.1
+0.9999,3,0.0,6,1.1

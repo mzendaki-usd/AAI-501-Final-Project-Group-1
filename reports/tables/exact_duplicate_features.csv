@@ -1,4 +1,4 @@
-duplicate_column,identical_to
+removed_column,identical_to_kept_column
 tBodyAccMag-sma(),tBodyAccMag-mean()
 tGravityAccMag-mean(),tBodyAccMag-mean()
 tGravityAccMag-std(),tBodyAccMag-std()
