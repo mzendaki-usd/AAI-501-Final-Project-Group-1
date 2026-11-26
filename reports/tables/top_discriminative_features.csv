@@ -33,17 +33,17 @@ Sitting vs. Standing,1,tGravityAcc-max()-Y,2816.01,0.0
 Sitting vs. Standing,2,tGravityAcc-mean()-Y,2798.47,0.0
 Sitting vs. Standing,3,"angle(Y,gravityMean)",2690.26,0.0
 Sitting vs. Standing,4,tGravityAcc-min()-Y,2571.43,0.0
-Sitting vs. Standing,5,fBodyGyro-meanFreq()-X,821.11,1.3328511405932098e-157
-Sitting vs. Standing,6,"tGravityAcc-correlation()-X,Y",707.78,1.8370242970495806e-138
-Sitting vs. Standing,7,tGravityAcc-max()-Z,651.48,1.0346346052878022e-128
-Sitting vs. Standing,8,"angle(Z,gravityMean)",641.09,6.7864666140374425e-127
-Sitting vs. Standing,9,tGravityAcc-mean()-Z,637.45,2.9499226700858188e-126
-Sitting vs. Standing,10,tGravityAcc-entropy()-Y,610.37,1.7383624535394742e-121
-Sitting vs. Standing,11,tGravityAcc-min()-Z,606.2,9.529968756922575e-121
-Sitting vs. Standing,12,"tBodyGyroJerk-arCoeff()-X,1",582.95,1.2903783340172395e-116
-Sitting vs. Standing,13,tBodyGyro-entropy()-X,560.44,1.3839300729766093e-112
-Sitting vs. Standing,14,"tBodyGyro-arCoeff()-X,1",528.28,8.866140617199198e-107
-Sitting vs. Standing,15,"tBodyAcc-correlation()-X,Y",427.65,3.2263384579287567e-88
+Sitting vs. Standing,5,fBodyGyro-meanFreq()-X,821.11,1.3328511405932103e-157
+Sitting vs. Standing,6,"tGravityAcc-correlation()-X,Y",707.78,1.8370242970495812e-138
+Sitting vs. Standing,7,tGravityAcc-max()-Z,651.48,1.0346346052878024e-128
+Sitting vs. Standing,8,"angle(Z,gravityMean)",641.09,6.786466614037445e-127
+Sitting vs. Standing,9,tGravityAcc-mean()-Z,637.45,2.9499226700858208e-126
+Sitting vs. Standing,10,tGravityAcc-entropy()-Y,610.37,1.738362453539475e-121
+Sitting vs. Standing,11,tGravityAcc-min()-Z,606.2,9.529968756922578e-121
+Sitting vs. Standing,12,"tBodyGyroJerk-arCoeff()-X,1",582.95,1.29037833401724e-116
+Sitting vs. Standing,13,tBodyGyro-entropy()-X,560.44,1.3839300729766097e-112
+Sitting vs. Standing,14,"tBodyGyro-arCoeff()-X,1",528.28,8.866140617199202e-107
+Sitting vs. Standing,15,"tBodyAcc-correlation()-X,Y",427.65,3.226338457928758e-88
 Walking Subclasses,1,fBodyAccMag-std(),2744.56,0.0
 Walking Subclasses,2,fBodyAccMag-mad(),2625.03,0.0
 Walking Subclasses,3,tBodyAccMag-std(),2538.8,0.0
