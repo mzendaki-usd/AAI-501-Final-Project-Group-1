@@ -1,0 +1,9 @@
+Source / Model,Category,Features,Test Acc (%),Delta vs. Anguita 2013 (pp),Key Trade-Off / Note
+Anguita et al. (2013) — OvA RBF SVM,Published Baseline (561),561,96.37,0.0,Nonlinear Gaussian OvA SVM on all 561 raw features
+Group 1 — Full-540 Linear SVM (C=0.1),Our Model (Cleaned 540),540,96.16559212758736,-0.20440787241264502,Linear hyperplane; 21 duplicate features removed; beats Deep ConvNet + FFT
+Ronao & Cho (2016) — Deep ConvNet + FFT,Published Deep Learning,Raw 50 Hz + FFT,95.75,-0.6200000000000045,Deep 1D CNN on raw 50 Hz waveforms + FFT (GPU-heavy)
+Group 1 — Full-540 RBF SVM (Sec. 4.6),Our Model (Cleaned 540),540,95.62266711910418,-0.7473328808958257,Lowest Sit<->Stand errors (66 vs. 71 in Anguita 2013)
+Group 1 — SFM(100) + Logistic Regression,Our Model (Compact 100),100,95.55480149304375,-0.81519850695625,82.2% fewer features than 561; simple linear model; beats raw CNN & MC-HF-SVM
+Group 1 — SFM(100) + RBF SVM (CV #1),Our Model (Compact 100),100,95.28333898880216,-1.0866610111978474,CV #1 overall; 82.2% feature reduction; +1.83 pp over ANOVA(250)
+Ronao & Cho (2016) — Deep ConvNet (Raw),Published Deep Learning,Raw 50 Hz,94.79,-1.5799999999999983,Deep 1D CNN on raw 50 Hz accelerometer/gyro waveforms
+Anguita et al. (2012) — Edge MC-HF-SVM,Published Edge Baseline,561,89.3,-7.070000000000007,Fixed-point hardware-friendly mobile SVM
