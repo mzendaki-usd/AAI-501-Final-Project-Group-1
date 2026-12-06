@@ -2,13 +2,25 @@
 
 Predicting six human activities (`WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS`, `SITTING`, `STANDING`, `LAYING`) from waist-mounted smartphone accelerometer and gyroscope features using the **UCI Human Activity Recognition (HAR) Using Smartphones** dataset.
 
+*M.S. in Applied Artificial Intelligence, University of San Diego · AAI-501: Introduction to Artificial Intelligence and Machine Learning*
+
+## Project Deliverables
+
+| Deliverable | File / Link | Description |
+| :--- | :--- | :--- |
+| **Final Project Report (PDF)** | [FINAL PROJECT REPORT.pdf](report%20files%20and%20presentation/FINAL%20PROJECT%20REPORT.pdf) | APA 7 final written report (23 pages: abstract, data prep, EDA, modeling, held-out evaluation, unsupervised comparison, deployment recommendations, references & contributions) plus full exported Jupyter Notebook appendix (149 pages total) |
+| **Presentation Slides (PPTX)** | [Presentation.pptx](report%20files%20and%20presentation/Presentation.pptx) | 21-slide team presentation deck covering Problem & Data Integrity (Part 1), EDA, Unsupervised & Tuning (Part 2), and Results, Errors & Deployment (Part 3) |
+| **Presentation Video** | [Watch on YouTube](https://www.youtube.com/watch?v=K5NS_8OkdBs) · [Team Presentation_video.mp4](report%20files%20and%20presentation/Team%20Presentation_video.mp4) | 24-minute recorded team presentation delivered equally across all three group members (YouTube stream & local 47.5 MB MP4 copy) |
+| **End-to-End Notebook** | [01_data_prep_and_eda.ipynb](notebooks/01_data_prep_and_eda.ipynb) | Self-contained, PEP 8–compliant Python notebook reproducing all data cleaning, EDA, 5-fold grouped CV, feature selection, PCA, held-out test evaluation, benchmarks, feature importance, and K-Means clustering |
+| **Project Planning & Milestones** | [Proposal](report%20files%20and%20presentation/Final%20Project%20Proposal.docx) · [Project Plan](report%20files%20and%20presentation/AAI_501_Final_Project_Plan.docx) · [Status Update](report%20files%20and%20presentation/Final%20Project%20Status%20Update%20Form.docx) | Initial project proposal, project plan & schedule, and Module 4 team status update form |
+
 ## Team Members & Responsibilities
 
 | Member | Primary Responsibilities |
 | :--- | :--- |
-| **Mustafa Zendaki** *(Project Lead)* | GitHub version control, data preparation & EDA, Logistic Regression baseline, expanded hyperparameter tuning & overfitting analysis, multivariate `SelectFromModel` & PCA comparisons, zero-leakage held-out test evaluation & published benchmark comparison, feature importance & K-Means clustering integration, Canvas submission |
-| **Saman Zarei** | Data preparation & EDA, PEP 8 code quality, 5-fold participant-grouped modeling pipelines (Logistic Regression, Random Forest, RBF SVM, KNN), univariate ANOVA feature-selection analysis, Advanced Algorithm Specification & Feature Importance report sections |
-| **Jason (Jay) Chavis** | Supplementary classifier selection (SVM & KNN), independent duplicate & multicollinearity verification, correlation-filtered KNN comparison (`Chavis-Dev`), comparative evaluation & visualizations, 10-page APA 7 report compilation & slide deck design |
+| **Mustafa Zendaki** *(Project Lead)* | GitHub version control, data preparation & EDA, Logistic Regression baseline, expanded hyperparameter tuning & overfitting analysis, multivariate `SelectFromModel` & PCA comparisons, zero-leakage held-out test evaluation & published benchmark comparison, feature importance & K-Means clustering integration, presentation slide deck design, Part 2 presentation delivery (EDA, Unsupervised & Tuning), Canvas submission |
+| **Saman Zarei** | Data preparation & EDA, PEP 8 code quality, 5-fold participant-grouped modeling pipelines (Logistic Regression, Random Forest, RBF & Linear SVM), univariate ANOVA feature-selection analysis, final report authorship (EDA, modeling, performance evaluation & conclusion sections), Part 1 presentation delivery (Problem & Data Integrity) |
+| **Jason (Jay) Chavis** | Supplementary classifier selection & KNN cross-validation (`Chavis-Dev`), independent duplicate & multicollinearity verification, comparative evaluation & visualizations, final report authorship (Introduction and Dataset, Cleaning, and Preparation sections), Part 3 presentation delivery (Results, Errors & Deployment) |
 
 ## Repository Structure
 
@@ -18,10 +30,19 @@ AAI-501-Final-Project-Group-1/
 │   ├── train/                   # Raw UCI HAR training split (7,352 windows, 21 subjects)
 │   ├── test/                    # Raw UCI HAR held-out test split (2,947 windows, 9 subjects)
 │   ├── features.txt             # 561 raw feature names
+│   ├── features_info.txt        # Feature engineering & signal documentation
 │   ├── activity_labels.txt      # Activity ID -> label mapping
+│   ├── README.txt               # Original UCI HAR dataset README
 │   └── processed/               # Cleaned 540-feature Parquet files (gitignored; built by notebook)
 ├── notebooks/
 │   └── 01_data_prep_and_eda.ipynb  # Complete end-to-end notebook (Data Prep, EDA, CV Modeling, Test Eval, Benchmarks, Feature Importance & K-Means)
+├── report files and presentation/
+│   ├── FINAL PROJECT REPORT.pdf            # Complete APA 7 report + executed notebook appendix (149 pages)
+│   ├── Presentation.pptx                   # 21-slide final presentation deck (with YouTube recording link)
+│   ├── Team Presentation_video.mp4         # 24-minute recorded team presentation video
+│   ├── Final Project Proposal.docx         # Initial project proposal
+│   ├── AAI_501_Final_Project_Plan.docx     # Project plan and milestones
+│   └── Final Project Status Update Form.docx  # Module 4 team status update form
 ├── reports/
 │   ├── figures/                 # 15 publication-grade 300-DPI figures (01 through 15) for report & slides
 │   └── tables/                  # 20 CSV audit, CV, held-out test, benchmark, feature importance & clustering tables
@@ -70,6 +91,11 @@ All hyperparameters and feature selectors were tuned strictly on the **same 5 pa
 - **Diagnosing & Solving Univariate Feature Selection Failure:** Proved that 6-class univariate ANOVA (`SelectKBest`) discards **15/15** top `SITTING`-vs-`STANDING` features at `k=100` (and **10/15** at `k=250`). Replacing it with fold-safe multivariate `SelectFromModel(LinearSVC)` recovered **9/15** (all 4 of the top 4 Y-axis gravity tilt features), lifting test accuracy by **`+1.83` to `+2.10 pp`** over ANOVA-250 using **60% fewer features** (`100` vs. `250`, and **82.2%** fewer than raw `561`).
 - **Feature Importance Consensus:** Across `LinearSVC`, `Logistic Regression`, and `Random Forest`, Y- and X-axis gravity orientation features plus gyroscope jerk entropy dominate; `SFM-100` shifts heavily toward **Time-domain (`70%`)** and **Gyroscope (`41%`)** features.
 - **Unsupervised PCA + K-Means (`X_train` only):** On `PCA(64)` (90% variance), `k = 2` achieves the highest Silhouette (`0.4313`) and recovers Dynamic vs. Static with **`99.73%` purity (`ARI = 0.9891`)** without labels. At `k = 6` (`Silhouette = 0.1405`, `NMI = 0.5611`), `LAYING` separates cleanly while `SITTING` and `STANDING` merge, confirming why supervised orientation weights are required.
+
+### 4. Deployment Recommendations & Limitations
+- **Recommended Prototype:** Evaluate **SFM(100) + Logistic Regression** (`95.55%` test accuracy; `81.5%` fewer features than cleaned `540`, `82.2%` fewer than raw `561`) as the first interpretable on-device prototype, benchmarked against **Full-540 Linear SVM** (`96.17%`).
+- **Dominant Error Mode & User Variability:** `SITTING` vs. `STANDING` accounts for **72 of 113** Linear SVM test errors, and accuracy varies across unseen participants (e.g., `85.37%–89.80%` on Participant 10 vs. `>98%` on Participant 24 across top models).
+- **Pre-Deployment Validation Priorities:** Benchmark real end-to-end on-device latency and battery use (including FFT feature extraction), evaluate brief user-level upright posture calibration, and validate generalization across non-waist placements (pockets, hands, wearables).
 
 ## Code Style
 
